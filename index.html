@@ -26,15 +26,20 @@
             max-width: 430px;
             margin: 0 auto;
             background: #000;
+            /* FIX: Menggunakan dvh agar mengikuti tinggi layar HP secara dinamis */
             min-height: 100vh;
+            min-height: 100dvh; 
             position: relative;
             box-shadow: 0 0 50px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
         }
 
         .section {
             display: none;
             position: relative;
             width: 100%;
+            min-height: 100dvh; /* Pastikan tiap section minimal setinggi layar */
         }
 
         .bg {
@@ -290,7 +295,8 @@
         </div>
     </section>
 
-    <section id="wishes" class="section" style="padding-bottom: 160px;"> <img src="assets/wishes.webp" class="bg" alt="">
+    <section id="wishes" class="section" style="padding-bottom: 100px;"> 
+        <img src="assets/wishes.webp" class="bg" alt="">
         <div class="overlay"></div>
         
         <div class="content" style="padding: 20px; justify-content: flex-start; padding-top: 60px;">
@@ -298,10 +304,11 @@
                 <h2 style="font-family: 'GalleryModern'; font-size: 28px; margin-bottom: 15px;">Wedding Wishes</h2>
                 <input type="text" id="wishName" class="form-input" placeholder="Nama Anda">
                 <textarea id="wishMsg" class="form-input" placeholder="Tulis Ucapan & Doa..." rows="4" style="height: auto;"></textarea>
-                <button class="btn" onclick="sendWish()" style="width: 100%;">Kirim Ucapan</button>
+                <button class="btn" onclick="submitWish()" style="width: 100%;">Kirim Ucapan</button>
+                <div id="wishList" style="margin-top: 20px; max-height: 300px; overflow-y: auto;"></div>
             </div>
 
-            <div style="text-align: center; width: 100%; margin-top: 120px;">
+            <div style="text-align: center; width: 100%; margin-top: 50px;">
                 <h2 style="font-family: 'GalleryModern'; font-size: 36px; margin-bottom: 5px;">Aziz & Iffa</h2>
                 <p style="font-size: 14px; opacity: 0.8;">Atas kehadiran dan doa restunya,</p>
                 <p style="font-size: 14px; opacity: 0.8;">kami ucapkan terima kasih</p>
@@ -383,26 +390,88 @@
         navigator.clipboard.writeText(text).then(() => { alert("Berhasil disalin: " + text); });
     }
 
+ </script>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+<script>
+    // 2. KONFIGURASI FIREBASE ANDA
+    const firebaseConfig = {
+        apiKey: "AIzaSyD8bFAB7SrqWPVDBflohELThOS3ed-r3aQ",
+        authDomain: "undangan-iffa-aziz.firebaseapp.com",
+        databaseURL: "https://undangan-iffa-aziz-default-rtdb.asia-southeast1.firebasedatabase.app/",
+        projectId: "undangan-iffa-aziz",
+        storageBucket: "undangan-iffa-aziz.firebasestorage.app",
+        messagingSenderId: "1000129557350",
+        appId: "1:1000129557350:web:c726285265da0c14fb8ea7"
+    };
+
+    // Inisialisasi Firebase
+    firebase.initializeApp(firebaseConfig);
+    const database = firebase.database();
+
+    // --- FUNGSI TAMPILKAN UCAPAN SECARA REALTIME ---
+    const wishList = document.getElementById('wishList');
+    if (wishList) {
+        database.ref('wishes').on('value', (snapshot) => {
+            wishList.innerHTML = '';
+            const data = snapshot.val();
+            if (data) {
+                Object.keys(data).reverse().forEach(key => {
+                    const item = data[key];
+                    const html = `
+                        <div style="background: rgba(255,255,255,0.1); padding: 12px; border-radius: 15px 15px 15px 0; margin-bottom: 12px; border-left: 3px solid #0066cc; text-align: left;">
+                            <strong style="font-size: 13px; color: #add8e6; display: block;">${item.name}</strong>
+                            <p style="font-size: 12px; margin-top: 4px; line-height: 1.4; color: #fff;">${item.message}</p>
+                        </div>`;
+                    wishList.innerHTML += html;
+                });
+            } else {
+                wishList.innerHTML = '<p style="font-size: 12px; text-align: center; opacity: 0.5;">Belum ada ucapan.</p>';
+            }
+        });
+    }
+
+    // --- FUNGSI KIRIM UCAPAN (WISHES) ---
+    function submitWish() {
+        const name = document.getElementById("wishName").value.trim();
+        const msg = document.getElementById("wishMsg").value.trim();
+        if (!name || !msg) { alert("Isi nama dan ucapan dulu ya!"); return; }
+
+        database.ref('wishes').push({
+            name: name,
+            message: msg,
+            timestamp: Date.now()
+        }).then(() => {
+            const phone = "6285232598876";
+            const text = `Halo Aziz %26 Iffa, ada ucapan baru dari *${name}*:%0A%0A"${msg}"`;
+            window.open(`https://api.whatsapp.com/send?phone=${phone}&text=${text}`, "_blank");
+            document.getElementById("wishMsg").value = "";
+        });
+    }
+
+    // --- FUNGSI KIRIM RSVP ---
     function sendRSVP() {
         const name = document.getElementById("rsvpName").value.trim();
         const count = document.getElementById("rsvpCount").value;
         const event = document.getElementById("rsvpEvent").value;
         if (!name || !count || !event) { alert("Mohon lengkapi data kehadiran."); return; }
-        const phone = "6285232598876"; 
-        const safeEvent = event.replace(/&/g, "%26");
-        const text = `Halo Aziz %26 Iffa, saya ingin konfirmasi kehadiran:%0A%0A*Nama:* ${name}%0A*Jumlah:* ${count} Orang%0A*Acara:* ${safeEvent}`;
-        window.open(`https://api.whatsapp.com/send?phone=${phone}&text=${text}`, "_blank");
+
+        database.ref('rsvp').push({
+            name: name,
+            guestCount: count,
+            eventName: event,
+            timestamp: Date.now()
+        }).then(() => {
+            const phone = "6285232598876"; 
+            const safeEvent = event.replace(/&/g, "%26");
+            const text = `Halo Aziz %26 Iffa, saya ingin konfirmasi kehadiran:%0A%0A*Nama:* ${name}%0A*Jumlah:* ${count} Orang%0A*Acara:* ${safeEvent}`;
+            window.open(`https://api.whatsapp.com/send?phone=${phone}&text=${text}`, "_blank");
+        });
     }
 
-    function sendWish() {
-        const name = document.getElementById("wishName").value.trim();
-        const msg = document.getElementById("wishMsg").value.trim();
-        if (!name || !msg) { alert("Isi nama dan ucapan dulu ya!"); return; }
-        const phone = "6285232598876";
-        const text = `Halo Aziz %26 Iffa, ada ucapan baru dari *${name}*:%0A%0A"${msg}"`;
-        window.open(`https://api.whatsapp.com/send?phone=${phone}&text=${text}`, "_blank");
-    }
+    // --- JANGAN LUPA: Pastikan kode navigasi, musik, & countdown kamu tetap ada di bawah sini ---
 </script>
-
 </body>
 </html>
