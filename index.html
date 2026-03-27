@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wedding Iffa & Aziz</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;500&display=swap" rel="stylesheet">
+
+    <style>
+        /* ================= GLOBAL ================= */
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Poppins',sans-serif;background:#000;color:#fff;scroll-behavior:smooth;overflow-x:hidden}
+
+        @font-face {
+            font-family: 'GalleryModern';
+            src: url('assets/gallery-modern-regular.otf') format('opentype');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        body.lock { overflow-y: auto; }
+
+        .phone-frame {
+            width: 100%;
+            max-width: 430px;
+            margin: 0 auto;
+            background: #000;
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+        }
+
+        .section {
+            display: none;
+            position: relative;
+            width: 100%;
+        }
+
+        .bg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* ================= COVER ================= */
+        #cover {
+            position: relative;
+            width: 100%;
+            z-index: 9999;
+            background: #000;
+            transition: opacity 0.6s ease;
+        }
+
+        .cover-content {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            display: flex; flex-direction: column;
+            justify-content: space-between;
+            padding: 60px 20px;
+            z-index: 5;
+            text-align: center;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.2);
+            z-index: 2;
+        }
+
+        .content {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 3;
+            display: flex; flex-direction: column;
+            align-items: center;
+        }
+
+        /* ================= UI ELEMENTS ================= */
+        h1 { font-family:'GalleryModern'; font-size: 50px; margin: 10px 0; }
+
+        .btn {
+            padding: 12px 30px;
+            border-radius: 30px;
+            background: rgba(0, 102, 204, 0.6); 
+            color: #fff;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: 0.3s;
+            font-weight: 500;
+            border: 1px solid rgba(255,255,255,0.2);
+            font-size: 14px;
+        }
+
+        .btn:hover { background: rgba(0, 102, 204, 0.8); transform: scale(1.05); }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            outline: none;
+            font-family: 'Poppins', sans-serif;
+        }
+        select.form-input { background: rgba(0, 51, 102, 0.9); }
+
+        /* MUSIC ICON */
+        .music-icon {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-200px);
+            z-index: 10001;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.2);
+            width: 35px; height: 35px;
+            display: none; align-items: center; justify-content: center;
+            border-radius: 50%;
+            backdrop-filter: blur(5px);
+        }
+        @media (max-width: 450px) { .music-icon { left: 20px; transform: none; } }
+        .music-icon img { width: 20px; height: 20px; }
+
+        /* FLOATING NAV */
+        .floating-nav {
+            position: fixed;
+            bottom: 20px; left: 50%;
+            transform: translateX(-50%);
+            width: 85%; max-width: 380px; height: 55px;
+            display: none; justify-content: space-around; align-items: center;
+            background: rgba(0, 51, 102, 0.75); 
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            z-index: 10000;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .floating-nav button { background: none; border: none; cursor: pointer; }
+        .floating-nav img { width: 26px; height: 26px; }
+
+        /* COUNTDOWN */
+        .home-wrapper {
+            height: 100%; width: 100%;
+            display: flex; flex-direction: column;
+            justify-content: flex-end; align-items: flex-end;
+            padding: 0 10% 30% 0;
+        }
+        .countdown-box { display: flex; gap: 4px; margin-top: 5px; }
+        .countdown-item { 
+            background: rgba(0, 51, 102, 0.5); 
+            padding: 5px; border-radius: 8px; 
+            min-width: 40px; text-align: center; 
+        }
+        .countdown-item span { font-size: 14px; font-weight: 500; display: block; }
+        .countdown-item p { font-size: 8px !important; margin-top: -2px; }
+
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .playing { animation: spin 3s linear infinite; }
+    </style>
+</head>
+
+<body class="lock">
+<div class="phone-frame">
+
+    <audio id="music" loop><source src="assets/nasheed.mp3" type="audio/mp3"></audio>
+    <div class="music-icon" id="musicBtn" onclick="toggleMusic()"><img src="assets/music-on.png" id="musicImg" alt=""></div>
+
+    <section id="cover">
+        <img src="assets/cover.webp" class="bg" alt="Cover">
+        <div class="overlay"></div>
+        <div class="cover-content">
+            <div>
+                <p style="letter-spacing: 3px; font-size: 16px;">THE WEDDING OF</p>
+                <h1>Aziz & Iffa</h1>
+            </div>
+            <div style="flex-grow: 1;"></div>
+            <div>
+                <p>Kepada Yth.</p>
+                <h3 id="guestName" style="margin: 10px 0; font-size: 24px;">Tamu Undangan</h3>
+                <button class="btn" onclick="openInv()">Buka Undangan</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="home" class="section">
+        <img src="assets/home1.webp" class="bg" alt="">
+        <div class="content">
+            <div class="home-wrapper">
+                <div style="text-align: right; margin-bottom: 10px;">
+                    <p style="font-size: 14px;">The Wedding Of</p>
+                    <h1 style="font-size: 36px; line-height: 1;">Aziz & Iffa</h1>
+                    <p style="font-size: 16px;">04 April 2026</p>
+                </div>
+                <div class="countdown-box">
+                    <div class="countdown-item"><span id="day">00</span><p>Hari</p></div>
+                    <div class="countdown-item"><span id="hour">00</span><p>Jam</p></div>
+                    <div class="countdown-item"><span id="min">00</span><p>Menit</p></div>
+                    <div class="countdown-item"><span id="sec">00</span><p>Detik</p></div>
+                </div>
+                <div style="margin-top: 10px;">
+                    <a href="https://www.google.com/calendar/render?action=TEMPLATE&text=Wedding+Iffa+%26+Aziz&dates=20260404T020000Z/20260404T050000Z&location=Kost+Bu+Arfa,+Lamongan" target="_blank" style="text-decoration: none;">
+                        <button class="btn" style="font-size: 10px; padding: 10px 25px;">🗓 Save The Date</button>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="couple" class="section">
+        <img src="assets/couple2.webp" class="bg" alt="">
+    </section>
+
+    <section id="event" class="section">
+        <img src="assets/event.webp" class="bg" alt="">
+    </section>
+
+    <section id="maps" class="section">
+        <img src="assets/maps.webp" class="bg" alt="">
+        <div class="overlay"></div>
+        <div class="content" style="justify-content: center; padding: 20px;">
+            <div style="background: rgba(0,0,0,0.3); padding: 25px; border-radius: 20px; width: 100%; text-align: center; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1);">
+                <h2 style="font-family: 'GalleryModern'; font-size: 32px; margin-bottom: 10px;">Maps Lokasi</h2>
+                <div style="width: 100%; height: 350px; border-radius: 15px; overflow: hidden; margin-bottom: 15px;">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3960.0573516518175!2d112.41893907403612!3d-7.119244192884483!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e77f195e1c899f3%3A0x9ebea0dd60395d30!2sKost%20Bu%20Arfa!5e0!3m2!1sid!2sid!4v1711467000000!5m2!1sid!2sid" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                </div>
+                <a href="https://maps.app.goo.gl/apdJj5K7VX8F3Lur6" target="_blank"><button class="btn">📍 Buka Google Maps</button></a>
+            </div>
+        </div>
+    </section>
+
+    <section id="gift" class="section">
+        <img src="assets/gift.webp" class="bg" alt="">
+        <div class="overlay"></div>
+        <div class="content" style="padding: 20px; justify-content: center;">
+            <div style="background: rgba(0, 51, 102, 0.4); padding: 20px; border-radius: 20px; width: 100%; text-align: center; backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.1); margin-bottom: 15px;">
+                <h2 style="font-family: 'GalleryModern'; font-size: 28px; margin-bottom: 10px;">Wedding Gift</h2>
+                <p style="font-size: 11px; margin-bottom: 15px; opacity: 0.9;">Doa restu Anda merupakan karunia terindah, namun jika ingin memberi tanda kasih, Tanpa mengurangi rasa hormat, bagi Bapak/Ibu/Saudara/i yang ingin memberikan tanda kasih untuk kami, dapat melalui:</p>
+                <button class="btn" onclick="toggleGift()">🎁 Kirim Kado Digital</button>
+            </div>
+
+            <div style="background: rgba(0, 51, 102, 0.4); padding: 20px; border-radius: 20px; width: 100%; text-align: center; backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.1);">
+                <h2 style="font-family: 'GalleryModern'; font-size: 28px; margin-bottom: 15px;">RSVP</h2>
+                <input type="text" id="rsvpName" class="form-input" placeholder="Nama Lengkap">
+                <select id="rsvpCount" class="form-input">
+                    <option value="" disabled selected>Jumlah Orang</option>
+                    <option value="1">1 Orang</option><option value="2">2 Orang</option>
+                    <option value="3">3 Orang</option><option value="4">4 Orang</option>
+                    <option value="5">5 Orang</option><option value="6">6 Orang</option>
+                </select>
+                <select id="rsvpEvent" class="form-input">
+                    <option value="" disabled selected>Pilih Acara</option>
+                    <option value="Akad Nikah">Akad Nikah</option>
+                    <option value="Resepsi">Resepsi</option>
+                    <option value="Akad Nikah & Resepsi">Akad Nikah & Resepsi</option>
+                </select>
+                <button class="btn" onclick="sendRSVP()" style="width: 100%;">Kirim Konfirmasi</button>
+            </div>
+        </div>
+
+        <div id="giftModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 20000; align-items: center; justify-content: center; padding: 20px;">
+            <div style="background: #001a33; width: 100%; max-width: 380px; border-radius: 20px; padding: 25px; color: white;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                    <h3>Rekening Kado</h3>
+                    <span onclick="toggleGift()" style="font-size: 30px; cursor: pointer;">×</span>
+                </div>
+                <div style="text-align: left; margin-bottom: 15px;">
+                    <p style="font-size: 11px; opacity:0.7;">Bank Mandiri</p>
+                    <div style="display:flex; justify-content:space-between;"><span id="nr1">1780004522211</span><button onclick="copyText('nr1')" style="font-size:10px; background:#0066cc; border:none; color:#fff; padding:3px 8px; border-radius:5px;">Salin</button></div>
+                    <p style="font-size:12px;">a.n Haniffah Arfa L</p>
+                </div>
+                <hr style="opacity:0.1; margin-bottom:15px;">
+                <div style="text-align: left; margin-bottom: 15px;">
+                    <p style="font-size: 11px; opacity:0.7;">Bank BSI</p>
+                    <div style="display:flex; justify-content:space-between;"><span id="nr2">1135653369</span><button onclick="copyText('nr2')" style="font-size:10px; background:#0066cc; border:none; color:#fff; padding:3px 8px; border-radius:5px;">Salin</button></div>
+                    <p style="font-size:12px;">a.n Muh. Aziz</p>
+                </div>
+                <hr style="opacity:0.1; margin-bottom:15px;">
+                <div style="text-align: left;">
+                    <p style="font-size: 11px; opacity:0.7;">Alamat Rumah</p>
+                    <p id="alm" style="font-size: 12px;">Perumahan Jetis Indah B /11, Lamongan</p>
+                    <button onclick="copyText('alm')" style="background:#0066cc; border:none; color:#fff; padding:5px 10px; border-radius:5px; font-size:10px; margin-top:5px;">Salin Alamat</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="wishes" class="section" style="padding-bottom: 160px;"> <img src="assets/wishes.webp" class="bg" alt="">
+        <div class="overlay"></div>
+        
+        <div class="content" style="padding: 20px; justify-content: flex-start; padding-top: 60px;">
+            <div style="background: rgba(0, 51, 102, 0.4); padding: 25px; border-radius: 20px; width: 100%; text-align: center; backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.1); margin-bottom: 30px;">
+                <h2 style="font-family: 'GalleryModern'; font-size: 28px; margin-bottom: 15px;">Wedding Wishes</h2>
+                <input type="text" id="wishName" class="form-input" placeholder="Nama Anda">
+                <textarea id="wishMsg" class="form-input" placeholder="Tulis Ucapan & Doa..." rows="4" style="height: auto;"></textarea>
+                <button class="btn" onclick="sendWish()" style="width: 100%;">Kirim Ucapan</button>
+            </div>
+
+            <div style="text-align: center; width: 100%; margin-top: 120px;">
+                <h2 style="font-family: 'GalleryModern'; font-size: 36px; margin-bottom: 5px;">Aziz & Iffa</h2>
+                <p style="font-size: 14px; opacity: 0.8;">Atas kehadiran dan doa restunya,</p>
+                <p style="font-size: 14px; opacity: 0.8;">kami ucapkan terima kasih</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="floating-nav">
+        <button onclick="go('home')"><img src="assets/Home.png" alt=""></button>
+        <button onclick="go('couple')"><img src="assets/Couple.png" alt=""></button>
+        <button onclick="go('event')"><img src="assets/Event.png" alt=""></button>
+        <button onclick="go('gift')"><img src="assets/Gift.png" alt=""></button>
+        <button onclick="go('wishes')"><img src="assets/Wishes.png" alt=""></button>
+    </div>
+
+</div>
+
+<script>
+    // --- 1. AMBIL NAMA DARI URL & ISI OTOMATIS KE SEMUA INPUT ---
+    const urlParams = new URLSearchParams(window.location.search);
+    const tamu = urlParams.get('to');
+    if (tamu) { 
+        document.getElementById("guestName").innerText = tamu;
+        const rsvpName = document.getElementById("rsvpName");
+        const wishName = document.getElementById("wishName");
+        if(rsvpName) rsvpName.value = tamu;
+        if(wishName) wishName.value = tamu;
+    }
+
+    function openInv(){
+        const cover = document.getElementById("cover");
+        const sections = document.querySelectorAll(".section");
+        const nav = document.querySelector(".floating-nav");
+        const mBtn = document.getElementById("musicBtn");
+        const music = document.getElementById("music");
+
+        sections.forEach(s => s.style.display = "block");
+        cover.style.opacity = 0;
+        nav.style.display = "flex";
+        mBtn.style.display = "flex";
+        
+        setTimeout(() => { 
+            cover.style.display = "none"; 
+            window.scrollTo(0,0);
+            document.getElementById("home").scrollIntoView({behavior:"smooth"});
+        }, 600);
+
+        music.play();
+        document.getElementById("musicImg").classList.add('playing');
+    }
+
+    function toggleMusic(){
+        const m = document.getElementById("music");
+        const img = document.getElementById("musicImg");
+        if(m.paused){ m.play(); img.classList.add('playing'); } 
+        else { m.pause(); img.classList.remove('playing'); }
+    }
+
+    function go(id){ document.getElementById(id).scrollIntoView({behavior:"smooth"}); }
+
+    const target = new Date("April 4, 2026 08:00:00").getTime();
+    setInterval(() => {
+        const now = new Date().getTime();
+        let d = target - now;
+        if(d < 0) d = 0;
+        document.getElementById("day").innerText = Math.floor(d/(1000*60*60*24));
+        document.getElementById("hour").innerText = Math.floor((d%(1000*60*60*24))/(1000*60*60));
+        document.getElementById("min").innerText = Math.floor((d%(1000*60))/(1000*60));
+        document.getElementById("sec").innerText = Math.floor((d%(1000*60))/1000);
+    }, 1000);
+
+    function toggleGift() {
+        const modal = document.getElementById("giftModal");
+        modal.style.display = (modal.style.display === "none" || modal.style.display === "") ? "flex" : "none";
+    }
+
+    function copyText(id) {
+        const text = document.getElementById(id).innerText;
+        navigator.clipboard.writeText(text).then(() => { alert("Berhasil disalin: " + text); });
+    }
+
+    function sendRSVP() {
+        const name = document.getElementById("rsvpName").value.trim();
+        const count = document.getElementById("rsvpCount").value;
+        const event = document.getElementById("rsvpEvent").value;
+        if (!name || !count || !event) { alert("Mohon lengkapi data kehadiran."); return; }
+        const phone = "6285232598876"; 
+        const safeEvent = event.replace(/&/g, "%26");
+        const text = `Halo Aziz %26 Iffa, saya ingin konfirmasi kehadiran:%0A%0A*Nama:* ${name}%0A*Jumlah:* ${count} Orang%0A*Acara:* ${safeEvent}`;
+        window.open(`https://api.whatsapp.com/send?phone=${phone}&text=${text}`, "_blank");
+    }
+
+    function sendWish() {
+        const name = document.getElementById("wishName").value.trim();
+        const msg = document.getElementById("wishMsg").value.trim();
+        if (!name || !msg) { alert("Isi nama dan ucapan dulu ya!"); return; }
+        const phone = "6285232598876";
+        const text = `Halo Aziz %26 Iffa, ada ucapan baru dari *${name}*:%0A%0A"${msg}"`;
+        window.open(`https://api.whatsapp.com/send?phone=${phone}&text=${text}`, "_blank");
+    }
+</script>
+
+</body>
+</html>
